@@ -45,6 +45,16 @@ namespace UnitTests
     }
 
     [TestMethod]
+    public void Generate_Equations_for_Binary_Operators()
+    {
+      System.Console.WriteLine( GetFormula( "x&y" ) );
+      System.Console.WriteLine( GetFormula( "x|y" ) );
+      System.Console.WriteLine( GetFormula( "x<=>y" ) );
+      System.Console.WriteLine( GetFormula( "x^y" ) );
+      System.Console.WriteLine( GetFormula( "x->y" ) );
+    }
+
+    [TestMethod]
     public void Test_Formulas()
     {
       System.Console.WriteLine("formula...");

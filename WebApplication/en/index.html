@@ -22,20 +22,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1086, height=480, initial-scale=1" />
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-6S95F5FJRM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-6S95F5FJRM');
-</script>
 
 <title>A Logic Calculator</title>
 <meta name="description" content="a web application that decides statements in symbolic logic including modal logic, propositional logic and unary predicate logic">
 
+<link rel="alternate" hreflang="en-en" href="https://somerby.net/mack/logic/en" />
+<link rel="alternate" hreflang="es-es" href="https://somerby.net/mack/logic/es" />
+<link rel="alternate" hreflang="x-default" href="https://somerby.net/mack/logic/en" />
 <link rel="stylesheet" href="../style.css" type="text/css" />
+<link rel="icon" type="image/x-icon" href="../../favicon.ico">
 
 <script type="text/javascript" src="./Servant.js"></script>
 
@@ -550,12 +545,12 @@ function setProcessing( processing )
 {
   if ( processing )
   {
-    [ "decide_button", "depict_button", "truth_table_button", "example_button", "counterexample_button" ].forEach( disableButton );
+    [ "decide_button", "depict_button", "truth_table_button", "example_button", "counterexample_button", "tree_proof_button" ].forEach( disableButton );
     enableButton( "cancel_button" );
   }
   else
   {
-    [ "decide_button", "depict_button", "example_button", "counterexample_button" ].forEach( enableButton );
+    [ "decide_button", "depict_button", "example_button", "counterexample_button", "tree_proof_button" ].forEach( enableButton );
     disableButton( "cancel_button" );
     expressionChanged = true;
   }

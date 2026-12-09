@@ -69,7 +69,7 @@ namespace UnitTests
       Assert.IsTrue(
         DecisionsAreConsistent( lDecision, lProver9sDecision ),
         string.Format( "Inconsistent decisions: {0}, {1}", lDecision, lProver9sDecision ) );
-      return Parser.Parse( aText.Split( '\n' ) ).Decide();
+      return lDecision;
     }
 
     public static Quality GetQuality( string aText )

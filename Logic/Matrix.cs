@@ -232,7 +232,7 @@ namespace Logic
     }
 
 #if SALTARELLE
-    private int StatusInterval
+    private uint StatusInterval
     {
       get
       {
@@ -244,7 +244,7 @@ namespace Logic
         for ( int i = 0; i < lDepthOfLoopNesting; i++ )
           lInterval /= 10;
 
-        return Math.Max( 1, lInterval );
+        return Math.Max( 1, (uint) lInterval );
       }
     }
 #endif
@@ -252,7 +252,7 @@ namespace Logic
     private delegate void ActionWithBreakFlag<T>( T aInput, ref bool aBreak );
 
 #if PARALLELIZE
-    private static void Foreach<T>( IEnumerable<T> aEnumerable, ActionWithBreakFlag<T> aAction )
+    private static void For( uint aFirst, uint aLast, ActionWithBreakFlag<uint> aAction )
     {
       System.Threading.Tasks.ParallelOptions lParallelOptions = new System.Threading.Tasks.ParallelOptions();
       System.Threading.CancellationTokenSource lCancellationTokenSource = new System.Threading.CancellationTokenSource();
@@ -263,12 +263,13 @@ namespace Logic
 
       try
       {
-        System.Threading.Tasks.Parallel.ForEach(
-          aEnumerable,
+        System.Threading.Tasks.Parallel.For(
+          (long) aFirst,
+          (long) aLast + 1,
           lParallelOptions,
           (fItem) =>
           {
-            aAction( fItem, ref lBreak );
+            aAction( (uint) fItem, ref lBreak );
 
             if ( lBreak )
               lCancellationTokenSource.Cancel();
@@ -287,13 +288,26 @@ namespace Logic
       }
     }
 #else
-    private static void Foreach<T>( IEnumerable<T> aEnumerable, ActionWithBreakFlag<T> aAction )
+    private void For( uint aFirst, uint aLast, ActionWithBreakFlag<uint> aAction )
     {
       bool lBreak = false;
+#if SALTARELLE
+      uint lStatusInterval = StatusInterval;
+#endif
 
-      foreach ( T aItem in aEnumerable )
+      for ( uint i = aFirst; i <= aLast; i++ )
       {
-        aAction( aItem, ref lBreak );
+        aAction( i, ref lBreak );
+
+#if SALTARELLE
+        if ( ( i - aFirst ) % lStatusInterval == 0 )
+        {
+          Utility.Status( String.Format(
+            "Deciding... {0:n0} of {1:n0} interpretations of predicates tested.",
+            i - aFirst,
+            aLast - aFirst + 1 ) );
+        }
+#endif
 
         if ( lBreak )
           break;
@@ -316,16 +330,31 @@ namespace Logic
       bool lNotImpossible = false;
       bool lNotNecessary = false;
 
-      Foreach(
-        lPredicates.Interpretations,
+      For(
+        lPredicates.FirstInterpretation,
+        lPredicates.LastInterpretation,
         ( uint fInterpretation, ref bool fNoMoreIterationsNeeded ) =>
         {
+          bool lNotImpossibleFlagged = false;
+          bool lNotNecessaryFlagged = false;
           foreach ( uint lKindOfWorld in lPredicates.KindsOfWorlds( fInterpretation ) )
           {
             if ( this.TrueIn( fInterpretation, lKindOfWorld, lPredicates ) )
-              lNotImpossible = true;
+            {
+              if ( !lNotImpossibleFlagged )
+              {
+                lNotImpossible = true;
+                lNotImpossibleFlagged = true;
+              }
+            }
             else
-              lNotNecessary = true;
+            {
+              if ( !lNotNecessaryFlagged )
+              {
+                lNotNecessary = true;
+                lNotNecessaryFlagged = true;
+              }
+            }
             
             // End the decision once it has been determined that the proposition is neither necessary nor impossible.
             // Further evaluation will not change the outcome.
